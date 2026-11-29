@@ -89,7 +89,7 @@ next_s   = exactly3 | (s &amp; exactly2);</code></pre>
       Each cell drives a single <code>link</code> output. In step 1 every cell sends its own state, so
       each cell hears N, S, E and W. In step 2 every cell forwards the N bit it just heard, so a cell's
       west and east neighbours hand it its NW and NE diagonals. Step 3 does the same with S for SW and SE.
-      For the 4×4 case that cut the driver-to-receiver connections from 84 to 48, got rid of every
+      For the original 4×4 grid that cut the driver-to-receiver connections from 84 to 48, got rid of every
       diagonal net, and saved a step.
     </p>
     <figure>
@@ -128,6 +128,11 @@ next_s   = exactly3 | (s &amp; exactly2);</code></pre>
       hardened through the Tiny Tapeout GitHub Actions flow (OpenLane) on <code>gf180mcuD</code> in a
       single 1×1 tile.
     </p>
+    <p>
+      We originally designed for a 4×4 grid, since we weren't sure how much area each cell would take.
+      After hardening it we found there was room to grow, so we tried bigger grids. 6×6 and even 5×6
+      were too large for the tile, so we capped it at 5×5, which uses 82.845% of the tile.
+    </p>
     <figure>
       <img src="images/game_of_life/gds_render.jpg" alt="GDS render of the chip" />
       <figcaption>GDS render of the hardened 1×1 tile on GF180</figcaption>
@@ -137,7 +142,7 @@ next_s   = exactly3 | (s &amp; exactly2);</code></pre>
     <ul>
       <li>Wrap the edges into a torus so gliders don't die at the border (needs long wires between opposite edges)</li>
       <li>Use the reserved <code>run</code> pin for a free-running mode</li>
-      <li>Check GF180 utilisation and grow the grid if there's room</li>
+      <li>Grow the grid past 5×5 by moving to a larger multi-tile design</li>
     </ul>
 
     <footer>
