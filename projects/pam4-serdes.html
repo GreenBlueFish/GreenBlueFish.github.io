@@ -252,7 +252,7 @@ endmodule
     <p>
       The base cell is a static CMOS NOR2: two PMOS in series to VDD, two NMOS in parallel to ground.
       The testbench drives the inputs at 10 ns and 20 ns periods to walk through all four input
-      combinations.
+      combinations, and the output only goes high when both inputs are low.
     </p>
     <figure>
       <img src="images/pam4_serdes/nor2.png" alt="CMOS NOR2 schematic" />
@@ -261,6 +261,10 @@ endmodule
     <figure>
       <img src="images/pam4_serdes/nor2_tb.png" alt="NOR2 testbench" />
       <figcaption>NOR2 testbench in ngspice, SKY130 tt corner</figcaption>
+    </figure>
+    <figure>
+      <img src="images/pam4_serdes/nor2_sim.png" alt="NOR2 simulation result" />
+      <figcaption>Transient result: A (bottom), B (middle), NOR output (top)</figcaption>
     </figure>
 
     <h3>Resettable flip-flop</h3>

@@ -58,7 +58,7 @@ const bottomPool = all;
 // every photo number tried so far (shown or failed), so nothing repeats
 const used = new Set();
 
-function showPhoto(id, pool) {
+function showPhoto(id, pool, hint) {
   const el = document.getElementById(id);
   if (!el) return;
 
@@ -76,20 +76,20 @@ function showPhoto(id, pool) {
   // if this file doesn't exist, drop it and try another photo
   img.onerror = () => {
     figure.remove();
-    showPhoto(id, pool);
+    showPhoto(id, pool, hint);
   };
 
   img.src = `${folder}photo${n}.jpg`;
   figure.appendChild(img);
 
-  if (captions[n]) {
+  if (captions[n] || hint) {
     const cap = document.createElement("figcaption");
-    cap.textContent = captions[n];
+    cap.textContent = [captions[n], hint].filter(Boolean).join(" ");
     figure.appendChild(cap);
   }
 
   el.appendChild(figure);
 }
 
-showPhoto("photo-top", topPool);
+showPhoto("photo-top", topPool, "(reload page to see another)");
 showPhoto("photo-bottom", bottomPool);
