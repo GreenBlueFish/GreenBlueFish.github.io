@@ -1,10 +1,9 @@
 // theme.js — the light/dark switch. The theme is data-theme on <html>; the
 // inline script in each page's <head> sets it before first paint (the saved
 // choice, else the system setting). This adds the button that flips it and
-// saves the choice. The key is shared with the Library of Alexandria
-// (/Information-Library/), so one choice applies to both.
+// saves the choice.
 (function () {
-  var KEY = "alexandria-theme";
+  var KEY = "site-theme";
   var root = document.documentElement;
   var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   function saved() {

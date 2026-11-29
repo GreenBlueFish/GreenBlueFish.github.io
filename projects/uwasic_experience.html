@@ -7,7 +7,7 @@
   <script>
     (function () {
       var t = null;
-      try { t = localStorage.getItem("alexandria-theme"); } catch (e) {}
+      try { t = localStorage.getItem("site-theme"); } catch (e) {}
       if (t !== "light" && t !== "dark") {
         t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       }
@@ -24,7 +24,7 @@
     <h1>My Time at UWASIC</h1>
     <p class="subtitle">A summary of the things I have done at the University of Waterloo's ASIC design team.</p>
     <p class="page-tags">Digital · Analog · ASIC</p>
-    <p><a href="https://github.com/GreenBlueFish/Accelerator_V1" target="_blank">View on GitHub →</a></p>
+    <p><a href="https://github.com/UW-ASIC" target="_blank" rel="noopener noreferrer">UW ASIC on GitHub →</a></p>
 
     <h2>Digital</h2>
     <p>
@@ -107,10 +107,13 @@
       I'm nearly finished with these. My current task is to summarize each chapter and build working
       expertise in the material, something I'm actively in the process of completing.
     </p>
+    <p>
+      After onboarding I joined the team's 56 Gb/s PAM4 SerDes, where I work on the PFD, charge pump and VCO.
+      That work has its own page: <a href="pam4-serdes.html">56 Gb/s PAM4 SerDes</a>.
+    </p>
 
     <footer>
       Built with HTML/CSS · hosted on GitHub Pages
-      <a class="hidden-link" href="neurontypes/index.html" target="_blank">.</a>
     </footer>
 
   </div>

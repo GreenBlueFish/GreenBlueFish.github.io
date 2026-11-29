@@ -7,7 +7,7 @@
   <script>
     (function () {
       var t = null;
-      try { t = localStorage.getItem("alexandria-theme"); } catch (e) {}
+      try { t = localStorage.getItem("site-theme"); } catch (e) {}
       if (t !== "light" && t !== "dark") {
         t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       }
