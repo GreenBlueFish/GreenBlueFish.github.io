@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game of Life Chip (Tiny Tapeout, GF180) | Rowan Leonard</title>
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("site-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <div class="container">
+
+    <a class="back-link" href="../index.html">← home</a>
+
+    <h1>Conway's Game of Life in Silicon</h1>
+    <p class="subtitle">
+      A Tiny Tapeout chip for ECE 298A, built with my partner Ashley Moon: a grid of Game of Life cells
+      that all update in parallel, drawn live on a VGA monitor. Going to fab on the Tiny Tapeout 26c
+      shuttle in GlobalFoundries 180 nm.
+    </p>
+    <p class="page-tags">Verilog · cocotb · Icarus Verilog · OpenLane · GF180MCU · VGA · Tiny Tapeout</p>
+    <p class="links-line">
+      <a href="https://github.com/GreenBlueFish/Tapeout_one" target="_blank" rel="noopener noreferrer">View on GitHub →</a>
+    </p>
+
+    <figure>
+      <video autoplay muted loop playsinline controls poster="images/game_of_life/chip_assembly_poster.jpg" style="margin:0">
+        <source src="images/game_of_life/chip_assembly.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+      <figcaption>The chip's metal layers assembling, rendered in Blender from the GDS</figcaption>
+    </figure>
+
+    <h2>The idea</h2>
+    <p>
+      In Conway's Game of Life every cell on a grid is alive or dead, and each generation it looks at
+      its eight neighbours: a live cell with 2 or 3 live neighbours survives, a dead cell with exactly
+      3 is born, and everything else dies. Software does this with a loop over every cell. In hardware
+      each cell only needs its neighbours, so the whole grid can compute the next generation at once,
+      with no shared bus and no central processor. That was the point of the project for us: a small,
+      hands-on look at getting around the Von Neumann bottleneck by going wide instead of fast.
+    </p>
+    <p>
+      The chip has two halves. The cell grid computes generations, and a control interface handles
+      everything else: a VGA timing generator, a read mux that picks which cell colours the current
+      pixel, a phase sequencer, and a serial load chain so a host (the RP2040 on the Tiny Tapeout demo
+      board) can write in a starting pattern.
+    </p>
+    <figure>
+      <img src="images/game_of_life/block_diagram.png" alt="System block diagram" />
+      <figcaption>System block diagram</figcaption>
+    </figure>
+
+    <h2>Counting neighbours without adders</h2>
+    <p>
+      The obvious cell adds up its eight neighbour bits and compares the sum to 2 and 3. We skipped
+      the adder. Each cell loads its eight neighbour bits into an 8-bit shift register, and while
+      <code>shift_en</code> is high every 1 moves one stage right if the stage to its right is empty.
+      After at most 7 cycles (we budget 8) all the 1s are packed against the right side, so the register
+      holds a thermometer code of the neighbour count. The count never gets computed. Reading two
+      adjacent bits tells you if it's exactly 2 or exactly 3, and the whole Life rule becomes three gates:
+    </p>
+    <pre><code>exactly3 = sr[5] &amp; ~sr[4];
+exactly2 = sr[6] &amp; ~sr[5];
+next_s   = exactly3 | (s &amp; exactly2);</code></pre>
+    <p>
+      Each cell is nine flip-flops: the current state <code>s</code> and the eight register stages.
+      <code>s</code> holds the old generation while the neighbours are still reading it and only
+      updates on a commit strobe.
+    </p>
+    <figure>
+      <img src="images/game_of_life/compaction_register.png" alt="Compacting shift register" />
+      <figcaption>Eight-stage compacting shift register, prototyped in Logisim</figcaption>
+    </figure>
+
+    <h2>Neighbour exchange</h2>
+    <p>
+      The design doc wired every cell directly to all eight neighbours, exchanging two bits per step over
+      four steps. When we got to the RTL we switched to a relay scheme that uses only the four side wires.
+      Each cell drives a single <code>link</code> output. In step 1 every cell sends its own state, so
+      each cell hears N, S, E and W. In step 2 every cell forwards the N bit it just heard, so a cell's
+      west and east neighbours hand it its NW and NE diagonals. Step 3 does the same with S for SW and SE.
+      For the 4×4 case that cut the driver-to-receiver connections from 84 to 48, got rid of every
+      diagonal net, and saved a step.
+    </p>
+    <figure>
+      <img src="images/game_of_life/relay_exchange.png" alt="Three-step relay exchange" />
+      <figcaption>Three-step relay: diagonals arrive through the side neighbours</figcaption>
+    </figure>
+
+    <h2>Sequencing and VGA</h2>
+    <p>
+      A generation is a fixed 12-cycle routine: 3 exchange steps, 8 compaction cycles and 1 commit,
+      broadcast to every cell as clock enables. Everything runs on the single 25.175 MHz VGA pixel clock,
+      so there's one clock domain and static timing stays simple. The sequencer only starts a generation
+      at the start of vertical blanking. Blanking lasts about 36,000 clocks and a generation needs 12,
+      so the monitor never sees a half-updated grid.
+    </p>
+    <figure>
+      <img src="images/game_of_life/sequencer_timing.png" alt="Sequencer timing" />
+      <figcaption>Phase strobes for one generation</figcaption>
+    </figure>
+    <p>
+      The VGA side is two free-running counters for standard 640×480 at 60 Hz with negative sync pulses,
+      wired to the Tiny VGA Pmod. The beam position maps to a row and column, and the read mux returns
+      that one cell. The pixel is registered before it reaches the colour pins so colour and sync stay
+      aligned. The final chip runs a 5×5 grid with each cell drawn 128×96 pixels. Patterns are loaded
+      one bit per clock through a snake-ordered chain through every cell's <code>s</code> flip-flop, and
+      a step input advances 1, 2, 4 or 8 generations depending on the speed pins.
+    </p>
+
+    <h2>Verification</h2>
+    <p>
+      Everything is tested with cocotb and Icarus Verilog against a Python reference model. The cell
+      testbench runs all 512 combinations of current state and neighbour bits through the three relay
+      phases. The system suite (21 tests, all passing) covers serial loading, stepping and burst lengths,
+      random patterns checked against the model, dead-border cases, commits landing only in vertical
+      blanking, VGA line and frame periods and sync widths, and per-cell rendering. The design is
+      hardened through the Tiny Tapeout GitHub Actions flow (OpenLane) on <code>gf180mcuD</code> in a
+      single 1×1 tile.
+    </p>
+    <figure>
+      <img src="images/game_of_life/gds_render.jpg" alt="GDS render of the chip" />
+      <figcaption>GDS render of the hardened 1×1 tile on GF180</figcaption>
+    </figure>
+
+    <h2>What I'd do next</h2>
+    <ul>
+      <li>Wrap the edges into a torus so gliders don't die at the border (needs long wires between opposite edges)</li>
+      <li>Use the reserved <code>run</code> pin for a free-running mode</li>
+      <li>Check GF180 utilisation and grow the grid if there's room</li>
+    </ul>
+
+    <footer>
+      Built with HTML/CSS · hosted on GitHub Pages
+    </footer>
+
+  </div>
+  <script src="../theme.js"></script>
+</body>
+</html>
