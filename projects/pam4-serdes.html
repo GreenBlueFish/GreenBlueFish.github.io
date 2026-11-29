@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>56 Gb/s PAM4 SerDes: PLL Front End | Rowan Leonard</title>
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("site-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+  <div class="container">
+
+    <a class="back-link" href="../index.html">← home</a>
+
+    <h1>56 Gb/s PAM4 SerDes: PFD, Charge Pump and VCO</h1>
+    <p class="subtitle">
+      My blocks in the clocking path of UW ASIC's open-source PAM4 SerDes. Behavioural models in
+      Verilog-A, transistor-level schematics in Xschem, simulated in ngspice.
+    </p>
+    <p class="page-tags">Verilog-A · Analog / Mixed-Signal · PLL · Xschem · ngspice · SKY130 → ASAP7 · gm/Id</p>
+    <p class="links-line">
+      <a href="https://github.com/UW-ASIC/PAM4SerDes" target="_blank" rel="noopener noreferrer">Team repo →</a>
+      <a href="https://doi.org/10.1109/JSSC.2015.2433269" target="_blank" rel="noopener noreferrer">Reference paper →</a>
+    </p>
+
+    <h2>The project</h2>
+    <p>
+      The analog team at UW ASIC is building a 56 Gb/s PAM4 serializer/deserializer (28 GBd, two bits
+      per symbol). The architecture follows Lee et al.,
+      <a href="https://doi.org/10.1109/JSSC.2015.2433269" target="_blank" rel="noopener noreferrer">"Design of 56 Gb/s NRZ and PAM4 SerDes Transceivers in CMOS Technologies"</a>
+      (IEEE JSSC, 2015). Every block in the chip first gets a behavioural Verilog-A model, and the models
+      are wired into one hierarchy that simulates end to end (PLL, CDR, transmitter, receiver) with zero
+      bit errors before anyone draws a transistor.
+    </p>
+    <p>
+      I work on the front of the clocking path: the phase-frequency detector (PFD), the charge pump and
+      the voltage-controlled oscillator (VCO). The same three blocks show up twice in the chip, once in the
+      transmitter PLL and once in the receiver's clock and data recovery loop. In the transmit PLL the
+      VCO runs at 14 GHz and is locked to a 437.5 MHz reference through a divide-by-32.
+    </p>
+
+    <figure>
+      <svg viewBox="0 0 640 170" role="img" aria-label="PLL block diagram" style="width:100%;height:auto;display:block;color:var(--text);font-family:inherit">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <g fill="none" stroke="currentColor" stroke-width="1.5">
+          <rect x="70" y="30" width="90" height="50"/>
+          <rect x="200" y="30" width="100" height="50"/>
+          <rect x="340" y="30" width="90" height="50"/>
+          <rect x="470" y="30" width="90" height="50"/>
+          <rect x="340" y="110" width="90" height="40" stroke-dasharray="4 3"/>
+          <line x1="10" y1="45" x2="68" y2="45" marker-end="url(#ar)"/>
+          <line x1="160" y1="55" x2="198" y2="55" marker-end="url(#ar)"/>
+          <line x1="300" y1="55" x2="338" y2="55" marker-end="url(#ar)"/>
+          <line x1="430" y1="55" x2="468" y2="55" marker-end="url(#ar)"/>
+          <line x1="560" y1="55" x2="630" y2="55" marker-end="url(#ar)"/>
+          <polyline points="600,55 600,130 432,130" marker-end="url(#ar)"/>
+          <polyline points="340,130 40,130 40,68 68,68" marker-end="url(#ar)"/>
+        </g>
+        <g fill="currentColor" font-size="14" text-anchor="middle">
+          <text x="115" y="60" font-weight="600">PFD</text>
+          <text x="250" y="52" font-weight="600">Charge</text>
+          <text x="250" y="68" font-weight="600">pump</text>
+          <text x="385" y="52">Loop</text>
+          <text x="385" y="68">filter</text>
+          <text x="515" y="60" font-weight="600">VCO</text>
+          <text x="385" y="135">÷ 32</text>
+          <text x="35" y="38" font-size="12">ref</text>
+          <text x="180" y="47" font-size="11">up/dn</text>
+          <text x="450" y="47" font-size="11">vctl</text>
+          <text x="600" y="47" font-size="12">14 GHz</text>
+          <text x="40" y="22" font-size="11">437.5 MHz</text>
+          <text x="55" y="122" font-size="11">fb</text>
+        </g>
+      </svg>
+      <figcaption>Transmit PLL. Bold blocks are mine; the dashed divider is behavioural for now.</figcaption>
+    </figure>
+
+    <h2>Behavioural models in Verilog-A</h2>
+    <p>
+      Before this project I had written plenty of Verilog but never Verilog-A. The difference is that
+      Verilog-A describes continuous-time behaviour that the circuit simulator solves alongside real
+      devices: you write contributions to node voltages and currents (<code>V(out) &lt;+ ...</code>), and
+      discrete events like clock edges are caught with <code>@(cross(...))</code> and
+      <code>@(timer(...))</code> instead of <code>always @(posedge)</code>.
+    </p>
+    <p>
+      The team compiles the models with
+      <a href="https://github.com/OmarSiwy/VerA" target="_blank" rel="noopener noreferrer">VerA</a>,
+      an open-source Verilog-A compiler written by our team lead, and the whole toolchain (VerA, OpenVAF,
+      ngspice, Xschem and friends) is pinned in a Nix flake through
+      <a href="https://github.com/OmarSiwy/EDA-Packaged" target="_blank" rel="noopener noreferrer">EDA-Packaged</a>.
+      CI lints every <code>.va</code> file and runs the testbenches, so a model that breaks the PLL lock
+      or adds bit errors fails the build.
+    </p>
+
+    <h3>Phase-frequency detector</h3>
+    <p>
+      The PFD is modelled as the classic pair of D = 1 flip-flops. A rising edge on <code>ref</code> sets
+      <code>up</code>, a rising edge on <code>fb</code> sets <code>dn</code>, and once both are high a reset
+      clears them after <code>td_rst</code>. That reset delay is deliberate: without it the charge pump
+      never fully turns on for tiny phase errors and the loop gets a dead zone. Instead of a delay line,
+      the model schedules the reset with a <code>timer</code> event.
+    </p>
+    <pre><code>`ifndef PAM4_PFD_VA
+`define PAM4_PFD_VA
+
+// ref  -&gt; reference clock
+// fb   -&gt; feedback clock
+// up   -&gt; high while ref is ahead
+// dn   -&gt; high while fb is ahead
+
+//! solve 
+//! print none
+
+`include "constants.vams"
+`include "disciplines.vams"
+
+module pfd(ref, fb, up, dn, vdd, gnd);
+    input ref, fb, vdd, gnd;
+    output up, dn;
+    electrical ref, fb, up, dn, vdd, gnd;
+
+    parameter real vth = 0.5;                   // clk threshold for edge
+    parameter real td_rst = 50p from [0:inf);   // reset delay (dead zone)
+    parameter real t_rf = 0 from [0:inf);       //output rise/fall time
+
+    integer up_q, dn_q; //two flip flop outputs
+    real t_reset; // when the pending reset fires
+
+    analog begin
+        @(initial_step) begin
+            up_q = 0;
+            dn_q = 0;
+            t_reset = 1e30;     //no reset pending
+        end
+        
+        //ref rising edge
+        @(cross(V(ref) - vth, +1)) begin
+            up_q = 1;
+            if(dn_q)
+                t_reset = $abstime + td_rst; //both high, schedule reset
+        end
+
+        @(cross(V(fb) - vth, +1)) begin
+            dn_q = 1;
+            if(up_q)
+                t_reset = $abstime + td_rst; //bot high, schedule reset
+        end
+
+        @(timer(t_reset)) begin
+            up_q = 0;
+            dn_q = 0;
+            t_reset = 1e30;
+        end
+        
+        V(up, gnd) &lt;+ V(vdd, gnd) * transition(up_q, 0, t_rf);
+        V(dn, gnd) &lt;+ V(vdd, gnd) * transition(dn_q, 0, t_rf);
+    
+        $bound_step(0.01);
+    end
+endmodule
+
+`endif</code></pre>
+
+    <h3>Voltage-controlled oscillator</h3>
+    <p>
+      The VCO is a linear tuning law, <code>f = f_0 + K_VCO·(V_ctrl − v_c0)</code>. Frequency is
+      integrated into phase with <code>idtmod</code> (wrapping at one cycle so the phase never grows
+      without bound), and the output toggles on the zero crossings of <code>sin(phase)</code>. Two lessons
+      from getting this to run: <code>$bound_step</code> has to track the oscillation frequency or the
+      simulator steps right over edges, and a zero rise/fall time on <code>transition()</code> stalls
+      ngspice, so the default is 2 ps.
+    </p>
+    <pre><code>`ifndef PAM4_VCO_VA
+`define PAM4_VCO_VA
+
+// Voltage Controlled Oscillator (VCO) 
+// mathematically:  f_osc = f(V_ctrl)
+// typically:       f_osc = f_0 + K_VCO * V_ctrl
+//    f_0   -&gt; center frequency
+//    K_VCO -&gt; gain of the VCO (Hz/V)
+//
+// phase = [idt(f_osc) + p_init] mod 2*pi
+
+//! solve 
+//! print none
+
+`include "constants.vams"
+`include "disciplines.vams"
+
+module vco(v_ctrl, v_out, vdd, gnd);
+    input v_ctrl;
+    output v_out;
+    inout vdd, gnd;
+    electrical v_ctrl, v_out, vdd, gnd;
+
+    parameter real f_0      = 5e9 from (0:inf); // center frequency
+    parameter real v_c0     = 0;                // V_ctrl that gives f_0
+    parameter real k_vco    = 2e9;              // gain
+    parameter real p_init   = 0;                // initial phase
+    parameter real v_amp    = 0.7 from (0:inf); // output high level above gnd (CMOS 0.7 V)
+    parameter real t_rf     = 2p from (0:inf);  // output rise/fall time; 0 stalls ngspice
+
+
+    real frequency, phase;
+    integer high;
+
+    analog begin
+        frequency = f_0 + k_vco * (V(v_ctrl, gnd) - v_c0);
+
+        //Angular frequency to phase formula, in Razavi page 646
+        phase = 2 * `M_PI * idtmod(frequency, p_init/(2 * `M_PI), 1);
+
+        @(initial_step)
+            high = 0;
+
+        @(cross($sin(phase), +1))
+            high = 1;
+        
+        @(cross($sin(phase), -1))
+            high = 0;
+
+        V(v_out, gnd) &lt;+ v_amp * transition(high, 0, t_rf);
+
+        $bound_step(0.1/frequency);
+    end
+endmodule
+
+`endif</code></pre>
+
+    <h2>Transistor-level design</h2>
+    <p>
+      In parallel with the models I drew the transistor-level PFD and charge pump in Xschem, first in
+      SKY130, and checked each piece in ngspice. I built it bottom up so every level could be tested on
+      its own.
+    </p>
+
+    <h3>NOR gate</h3>
+    <p>
+      The base cell is a static CMOS NOR2: two PMOS in series to VDD, two NMOS in parallel to ground.
+      The testbench drives the inputs at 10 ns and 20 ns periods to walk through all four input
+      combinations.
+    </p>
+    <figure>
+      <img src="images/pam4_serdes/nor2.png" alt="CMOS NOR2 schematic" />
+      <figcaption>Static CMOS NOR2 (SKY130 pfet_01v8 / nfet_01v8)</figcaption>
+    </figure>
+    <figure>
+      <img src="images/pam4_serdes/nor2_tb.png" alt="NOR2 testbench" />
+      <figcaption>NOR2 testbench in ngspice, SKY130 tt corner</figcaption>
+    </figure>
+
+    <h3>Resettable flip-flop</h3>
+    <p>
+      Each half of the PFD needs a flip-flop whose D input is tied high, with an asynchronous reset. Four
+      NOR gates do the job, following the PFD implementation in Razavi's PLL chapter. In simulation
+      Q rises on the first clock edge after reset is released and drops as soon as reset goes high.
+    </p>
+    <figure>
+      <img src="images/pam4_serdes/dff_nor.png" alt="NOR-based flip-flop" />
+      <figcaption>D = 1 flip-flop with reset, built from four NOR2 cells</figcaption>
+    </figure>
+    <figure>
+      <img src="images/pam4_serdes/dff_tb.png" alt="Flip-flop testbench" />
+      <figcaption>Flip-flop testbench</figcaption>
+    </figure>
+    <figure>
+      <img src="images/pam4_serdes/dff_sim.png" alt="Flip-flop simulation" />
+      <figcaption>Transient result: clk (bottom), rst (middle), Q (top)</figcaption>
+    </figure>
+
+    <h3>PFD and charge pump</h3>
+    <p>
+      Two flip-flops make the PFD. Their outputs <code>Q_a</code> and <code>Q_b</code> go through a
+      NAND (M1, M2, M12, M3) and an inverter (M9, M10), so the AND of the two resets both flip-flops.
+      The delay through that gate is the reset pulse that keeps the loop out of the dead zone.
+    </p>
+    <p>
+      In the charge pump, M13 and M11 are the up and down current sources, biased by
+      <code>V_b2</code> and <code>V_b1</code>, and M14 and M8 are the switches. The up switch is a PMOS, so
+      <code>Q_a</code> goes through an inverter (M4, M5). To keep the up and down paths arriving at the
+      same time, <code>Q_b</code> goes through a transmission gate (M6, M7) that roughly matches the
+      inverter's delay. Mismatched timing between the two switches shows up as a static phase offset and
+      reference spurs, so this matters more than it looks.
+    </p>
+    <figure>
+      <img src="images/pam4_serdes/pfd_cp.png" alt="PFD and charge pump schematic" />
+      <figcaption>PFD (left) and charge pump (right)</figcaption>
+    </figure>
+    <p>
+      The testbench feeds the two clocks at slightly different frequencies (10 ns and 12 ns periods) so
+      the phase error keeps sweeping, and loads <code>V_cont</code> with a second-order loop filter
+      (5 kΩ + 5 pF, with 1 pF in shunt). For this first functional check the bias gates are tied hard on.
+    </p>
+    <figure>
+      <img src="images/pam4_serdes/pfd_cp_tb.png" alt="PFD and charge pump testbench" />
+      <figcaption>PFD + charge pump testbench with RC loop filter</figcaption>
+    </figure>
+
+    <h2>Where it's at</h2>
+    <p>
+      All device sizes above are placeholders (1 µm / 0.15 µm everywhere). Right as I was about to size
+      the circuits the team moved the whole chip from SKY130 to ASAP7, a 7 nm FinFET predictive PDK with a
+      0.7 V core supply, so the schematics are being redrawn there. Going from 1.8 V to 0.7 V also means
+      revisiting topology, especially for the charge pump, where stacked current sources and switches
+      eat most of the available headroom.
+    </p>
+    <p>
+      For sizing I'm using the gm/Id methodology: sweep the PDK's devices once to get gm/Id, ft and
+      intrinsic gain against inversion level, then pick gm/Id per transistor from what it needs to do
+      (fast switch vs. well-matched current source) and back out width from current density. It suits a
+      FinFET process well, since width only comes in whole fins and the square-law model is a poor
+      guide at 7 nm.
+    </p>
+
+    <h3>What I read</h3>
+    <ul>
+      <li>Lee et al., <a href="https://doi.org/10.1109/JSSC.2015.2433269" target="_blank" rel="noopener noreferrer">Design of 56 Gb/s NRZ and PAM4 SerDes Transceivers in CMOS Technologies</a>, IEEE JSSC 2015</li>
+      <li>Razavi, <em>Design of Analog CMOS Integrated Circuits</em> (2nd ed.), chapters on oscillators and phase-locked loops, plus the device physics, amplifier and current mirror chapters before them</li>
+    </ul>
+
+    <footer>
+      Built with HTML/CSS · hosted on GitHub Pages
+    </footer>
+
+  </div>
+  <script src="../theme.js"></script>
+</body>
+</html>

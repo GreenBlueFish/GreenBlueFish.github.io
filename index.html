@@ -7,7 +7,7 @@
   <script>
     (function () {
       var t = null;
-      try { t = localStorage.getItem("alexandria-theme"); } catch (e) {}
+      try { t = localStorage.getItem("site-theme"); } catch (e) {}
       if (t !== "light" && t !== "dark") {
         t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       }
@@ -26,9 +26,9 @@
     <h1>Rowan Leonard</h1>
 
     <p>
-      I am intellectually curious, analytical, and driven. Electrical engineering student
-      interested in neural networks, neuromorphic computing, and hardware accelerators.
-      I like building things from scratch to understand how they actually work.
+      Electrical engineering student who likes working close to the hardware: analog and mixed-signal
+      circuit design, digital design in Verilog and VHDL, behavioural modelling in Verilog-A, and computer
+      architecture. I like building things from the transistor up to understand how they actually work.
     </p>
 
     <p class="links-line">
@@ -38,35 +38,23 @@
       <a href="mailto:rowan.leonard76@gmail.com">Email</a>
     </p>
 
-    <!--
-    <section id="about">
-      <h2>Background</h2>
-      <p>
-        I'm an Electrical Engineering student at the University of Waterloo who loves to build things from first principles. That has led me into learning about neural networks, neuromorphic computing, and ML hardware design.
-      </p>
-      <p>
-        I've written two neural network libraries in C++ and used them to recreate architectures like RNNs, LSTMs, and map‑classification models so I could see how they behave at the lowest level. Lately, I've been diving into spiking neural networks (SNN's) and their hardware through textbooks, research papers, and hands on application. I have build a SNN accelerator from scratch and am working with a team to explore SNN's and neuromorphic hardware.
-      </p>
-      <p>
-        I've also designed two computers from scratch in a gate‑logic simulator, picked up VHDL and Verilog, and am apart Waterloo's ASIC design team.
-      </p>
-      <p>
-        I follow curiosity wherever it leads, but machine learning—especially neural networks—keeps pulling me deeper.
-      </p>
-    </section>
-    -->
 
     <section id="skills">
       <h2>Skills</h2>
 
+      <h3>Hardware Description</h3>
+      <p>
+        Verilog, SystemVerilog, VHDL, Verilog-A
+      </p>
+
       <h3>Programming Languages</h3>
       <p>
-        C++, C, Python, VHDL, Verilog, Systemverilog, RISC-V, NASM, Bash, PowerShell
+        C++, C, Python, RISC-V assembly, NASM, Bash, PowerShell
       </p>
 
       <h3>Tools &amp; Environments</h3>
       <p>
-        Xschem, NGSpice, Python Libraries (PyTorch, Cocotb, Brian), GitHub, GitKraken, VS Code / VS Community,
+        Xschem, ngspice, VerA / OpenVAF (Verilog-A), Nix, cocotb, Python (PyTorch), GitHub, GitKraken, VS Code / VS Community,
         Logisim, AutoCAD 2D &amp; 3D, Code::Blocks IDE, Ghidra, Cisco Packet Tracer, Microsoft Office Tools,
         LibreOffice Tools, AGI32 Lighting Software
       </p>
@@ -76,13 +64,22 @@
       <h2>Projects</h2>
 
       <div class="project-entry">
-        <a class="project-title" href="projects/nn-library.html">Neural Network Libraries (C++)</a>
+        <a class="project-title" href="projects/pam4-serdes.html">56 Gb/s PAM4 SerDes: PFD, Charge Pump and VCO</a>
         <p class="project-desc">
-          Two fully custom neural network libraries built without ML frameworks. Support forward and
-          backpropagation, multiple layer types, and were used as the foundation for all my network
-          experiments.
+          Clocking blocks for UW ASIC's open-source PAM4 SerDes. Verilog-A behavioural models that run in
+          the full-chip simulation, plus transistor-level PFD and charge pump schematics, now moving from
+          SKY130 to ASAP7 with gm/Id sizing.
         </p>
-        <p class="project-tags">C++ · ML · RNN · LSTM · from scratch</p>
+        <p class="project-tags">Verilog-A · Analog / Mixed-Signal · PLL · Xschem · ngspice</p>
+      </div>
+
+      <div class="project-entry">
+        <a class="project-title" href="projects/uwasic_experience.html">My Time at UWASIC</a>
+        <p class="project-desc">
+          Digital and analog work on the University of Waterloo's ASIC design team: AXI4-Stream interfaces
+          and an async token-ring FIFO for a 10G Ethernet parser, and a two-stage Miller OTA.
+        </p>
+        <p class="project-tags">Verilog · cocotb · CDC · Analog · ASIC</p>
       </div>
 
       <div class="project-entry">
@@ -90,41 +87,7 @@
         <p class="project-desc">
           Custom computer architectures with their own custom ISAs built from gate-logic.
         </p>
-        <p class="project-tags">from scratch</p>
-      </div>
-
-      <div class="project-entry">
-        <a class="project-title" href="https://greenbluefish.github.io/Information-Library/">Library of Alexandria</a>
-        <p class="project-desc">
-          My information library: a free, self-documenting learning library with interactive lessons,
-          worked problems and a glossary. Open to anyone.
-        </p>
-        <p class="project-tags">JavaScript · learning · open to all</p>
-      </div>
-
-      <div class="project-entry">
-        <a class="project-title" href="projects/neuromorphic-research.html">SNN Accelerator</a>
-        <p class="project-desc">
-          Custom spiking neural network (SNN) hardware accelerator designed to train and run SNN models.
-        </p>
-        <p class="project-tags">SNN · Verilog · Cocotb · from scratch</p>
-      </div>
-
-      <div class="project-entry">
-        <a class="project-title" href="projects/uwasic_experience.html">My Time at UWASIC</a>
-        <p class="project-desc">
-          A summary of the things I have done at the University of Waterloo's ASIC design team.
-        </p>
-        <p class="project-tags">Digital · Analog · ASIC</p>
-      </div>
-
-      <div class="project-entry">
-        <a class="project-title" href="projects/fun-with-distros.html">Laptops, Distros, and Networking</a>
-        <p class="project-desc">
-          I have a number of laptops and computers at home. For fun I install different Linux distros
-          and play around with making networks.
-        </p>
-        <p class="project-tags">Linux · Bash · Networking · Cisco Packet Tracer</p>
+        <p class="project-tags">Computer architecture · ISA design · from scratch</p>
       </div>
 
       <div class="project-entry">
@@ -139,6 +102,25 @@
         <a class="project-title" href="projects/drone-design.html">Drone Design</a>
         <p class="project-desc">
           From-scratch hardware and software implementation of a drone (quadcopter).
+        </p>
+        <p class="project-tags">C++ · from scratch</p>
+      </div>
+
+      <div class="project-entry">
+        <a class="project-title" href="projects/fun-with-distros.html">Laptops, Distros, and Networking</a>
+        <p class="project-desc">
+          I have a number of laptops and computers at home. For fun I install different Linux distros
+          and play around with making networks.
+        </p>
+        <p class="project-tags">Linux · Bash · Networking · Cisco Packet Tracer</p>
+      </div>
+
+      <div class="project-entry">
+        <a class="project-title" href="projects/nn-library.html">Neural Network Libraries (C++)</a>
+        <p class="project-desc">
+          Two fully custom neural network libraries built without ML frameworks. Support forward and
+          backpropagation, multiple layer types, and were used as the foundation for all my network
+          experiments.
         </p>
         <p class="project-tags">C++ · from scratch</p>
       </div>
@@ -176,8 +158,8 @@
     <section id="contact">
       <h2>Contact</h2>
       <p>
-        I'm actively looking for co-op opportunities in neuromorphic computing, AI hardware, and related
-        fields. Happy to hear from researchers, companies, or anyone who wants to talk about this stuff.
+        I'm looking for co-op roles in semiconductors and low-level hardware: analog and mixed-signal
+        design, digital design and verification, and computer architecture. Always happy to talk circuits.
       </p>
       <p class="links-line">
         <a href="mailto:rowan.leonard76@gmail.com">Email me</a>
