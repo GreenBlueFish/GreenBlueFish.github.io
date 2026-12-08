@@ -26,9 +26,10 @@
     <h1>Rowan Leonard</h1>
 
     <p>
-      Electrical engineering student who likes working close to the hardware: analog and mixed-signal
-      circuit design, digital design in Verilog and VHDL, behavioural modelling in Verilog-A, and computer
-      architecture. I like building things from the transistor up to understand how they actually work.
+      Electrical engineering student who likes building things that touch real hardware: firmware for
+      microcontrollers in C and C++, digital design in Verilog and VHDL, and circuit design down to the
+      transistor level. Most of my projects start from scratch, because building something myself is
+      the best way I know to understand how it actually works.
     </p>
 
     <p class="links-line">
@@ -42,75 +43,114 @@
     <section id="skills">
       <h2>Skills</h2>
 
+      <h3>Programming Languages</h3>
+      <p>
+        C, C++, Python, RISC-V assembly, x86 assembly (NASM), Bash, PowerShell
+      </p>
+
       <h3>Hardware Description</h3>
       <p>
         Verilog, VHDL, Verilog-A
       </p>
 
-      <h3>Programming Languages</h3>
+      <h3>Microcontrollers &amp; Hardware</h3>
       <p>
-        C++, C, Python, RISC-V assembly, NASM, Bash, PowerShell
+        STM32 Nucleo, ESP32 WROOM, Arduino (Uno, Due), Raspberry Pi (4B, Pico), oscilloscope,
+        breadboard prototyping
       </p>
 
-      <h3>Tools &amp; Environments</h3>
+      <h3>Software &amp; Embedded Tools</h3>
       <p>
-        Xschem, ngspice, VerA / OpenVAF (Verilog-A), OpenLane, Icarus Verilog, cocotb, Nix, Python (PyTorch), GitHub, GitKraken, VS Code / VS Community,
-        Logisim, AutoCAD 2D &amp; 3D, Code::Blocks IDE, Ghidra, Cisco Packet Tracer, Microsoft Office Tools,
-        LibreOffice Tools, AGI32 Lighting Software
+        Git / GitHub, Linux, STM32CubeIDE, VS Code, Visual Studio, Code::Blocks, Make, Nix,
+        Ghidra, binwalk, Wireshark, Cisco Packet Tracer
       </p>
+
+      <h3>Hardware Design &amp; EDA</h3>
+      <p>
+        Xschem, ngspice, cocotb, Icarus Verilog, OpenLane, VerA / OpenVAF, Logisim
+      </p>
+
+      <h3>Other</h3>
+      <p>
+        AutoCAD 2D &amp; 3D, AGI32 Lighting Software, Microsoft Office, LibreOffice
+      </p>
+    </section>
+
+    <section id="experience">
+      <h2>Experience</h2>
+
+      <div class="project-entry">
+        <p class="project-title">RR Power Consulting Inc. · Power Systems Electrical Technologist</p>
+        <p class="project-desc">
+          Two co-op terms (Jan to Apr and Sep to Dec 2025). Drafted electrical distribution infrastructure in
+          AutoCAD, designed street lighting in AGI32 to client criteria, performed voltage drop calculations,
+          and built Excel tools to automate pole-height lookup and lighting design.
+        </p>
+      </div>
+
+      <div class="project-entry">
+        <a class="project-title" href="projects/uwasic_experience.html">UW ASIC Design Club · Analog &amp; Digital Teams</a>
+        <p class="project-desc">
+          RTL for a 10G Ethernet parser (AXI4-Stream interfaces, async FIFO), a two-stage OTA in SKY130,
+          and the PLL clocking blocks for a 56 Gb/s PAM4 SerDes.
+        </p>
+      </div>
     </section>
 
     <section id="projects">
       <h2>Projects</h2>
 
       <div class="project-entry">
-        <a class="project-title" href="projects/pam4-serdes.html">56 Gb/s PAM4 SerDes: PFD, Charge Pump and VCO</a>
+        <a class="project-title" href="projects/microcontroller_projects.html">Microcontroller Projects</a>
         <p class="project-desc">
-          Clocking blocks for UW ASIC's open-source PAM4 SerDes. Verilog-A behavioural models that run in
-          the full-chip simulation, plus transistor-level PFD and charge pump schematics, now moving from
-          SKY130 to ASAP7 with gm/Id sizing.
+          A plant monitor on two communicating STM32 boards with a seven-segment display driver written
+          from scratch in C, and reading and writing an SRAM chip pin by pin from an Arduino Due.
         </p>
-        <p class="project-tags">Verilog-A · Analog / Mixed-Signal · PLL · Xschem · ngspice</p>
+        <p class="project-tags">C · STM32 Nucleo · Arduino Due · Shift registers</p>
+      </div>
+
+      <div class="project-entry">
+        <a class="project-title" href="projects/drone-design.html">Quadcopter Drone</a>
+        <p class="project-desc">
+          Hardware and firmware built from scratch: an ESP32 driving four ESCs over PWM, a gyroscope for
+          tilt, a custom power distribution board, Bluetooth control from a PS3 controller, and fail-safes
+          that cut the motors on disconnect or excessive tilt.
+        </p>
+        <p class="project-tags">C++ · ESP32 · PWM · Bluetooth</p>
       </div>
 
       <div class="project-entry">
         <a class="project-title" href="projects/game-of-life-chip.html">Game of Life Chip (Tiny Tapeout, GF180)</a>
         <p class="project-desc">
           ECE 298A chip with a partner: a parallel Game of Life cell array with an adder-free neighbour
-          counter and live VGA output. Taping out on the Tiny Tapeout 26c GF180 shuttle.
+          counter and live VGA output, verified with cocotb. Taping out on the Tiny Tapeout GF180 shuttle.
         </p>
         <p class="project-tags">Verilog · cocotb · VGA · OpenLane · GF180</p>
       </div>
 
       <div class="project-entry">
-        <a class="project-title" href="projects/uwasic_experience.html">My Time at UWASIC</a>
-        <p class="project-desc">
-          Digital and analog work on the University of Waterloo's ASIC design team: AXI4-Stream interfaces
-          and an async token-ring FIFO for a 10G Ethernet parser, and a two-stage Miller OTA.
-        </p>
-        <p class="project-tags">Verilog · cocotb · CDC · Analog · ASIC</p>
-      </div>
-
-      <div class="project-entry">
         <a class="project-title" href="projects/computer-design.html">Computer Design</a>
         <p class="project-desc">
-          Custom computer architectures with their own custom ISAs built from gate-logic.
+          8-bit and 16-bit computers built from logic gates, each with its own custom instruction set and
+          assembly language.
         </p>
-        <p class="project-tags">Computer architecture · ISA design · from scratch</p>
+        <p class="project-tags">Computer architecture · ISA design · Logisim</p>
       </div>
 
       <div class="project-entry">
-        <a class="project-title" href="projects/microcontroller_projects.html">Experience with Microcontrollers</a>
+        <a class="project-title" href="projects/pam4-serdes.html">56 Gb/s PAM4 SerDes: PFD, Charge Pump and VCO</a>
         <p class="project-desc">
-          I have made many small microcontroller projects.
+          Clocking blocks for UW ASIC's open-source PAM4 SerDes: Verilog-A behavioural models that run in
+          the full-chip simulation, plus transistor-level PFD and charge pump schematics.
         </p>
-        <p class="project-tags">STM32 Nucleo · Raspberry Pi (4B, pico) · Arduino (Uno, Due) · ESP32 WROOM</p>
+        <p class="project-tags">Verilog-A · Analog / Mixed-Signal · PLL · Xschem · ngspice</p>
       </div>
 
       <div class="project-entry">
-        <a class="project-title" href="projects/drone-design.html">Drone Design</a>
+        <a class="project-title" href="projects/nn-library.html">Neural Network Libraries (C++)</a>
         <p class="project-desc">
-          From-scratch hardware and software implementation of a drone (quadcopter).
+          Two neural network libraries written in C++ with only the standard library: forward and
+          backpropagation, RNNs and LSTMs, and a tool that grows the network architecture automatically.
         </p>
         <p class="project-tags">C++ · from scratch</p>
       </div>
@@ -118,20 +158,10 @@
       <div class="project-entry">
         <a class="project-title" href="projects/fun-with-distros.html">Laptops, Distros, and Networking</a>
         <p class="project-desc">
-          I have a number of laptops and computers at home. For fun I install different Linux distros
-          and play around with making networks.
+          A home lab of second-hand computers, switches and routers where I install different Linux
+          distros and build and break small networks.
         </p>
         <p class="project-tags">Linux · Bash · Networking · Cisco Packet Tracer</p>
-      </div>
-
-      <div class="project-entry">
-        <a class="project-title" href="projects/nn-library.html">Neural Network Libraries (C++)</a>
-        <p class="project-desc">
-          Two fully custom neural network libraries built without ML frameworks. Support forward and
-          backpropagation, multiple layer types, and were used as the foundation for all my network
-          experiments.
-        </p>
-        <p class="project-tags">C++ · from scratch</p>
       </div>
     </section>
 
@@ -167,8 +197,8 @@
     <section id="contact">
       <h2>Contact</h2>
       <p>
-        I'm looking for co-op roles in semiconductors and low-level hardware: analog and mixed-signal
-        design, digital design and verification, and computer architecture. Always happy to talk circuits.
+        I'm looking for co-op roles in embedded systems and firmware, software, and hardware design.
+        If you're working on something interesting, I'd be happy to hear about it.
       </p>
       <p class="links-line">
         <a href="mailto:rowan.leonard76@gmail.com">Email me</a>
